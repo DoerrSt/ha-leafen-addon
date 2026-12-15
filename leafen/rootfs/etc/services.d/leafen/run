@@ -1,0 +1,73 @@
+#!/usr/bin/with-contenv bashio
+# Leafen als Home-Assistant-Add-on.
+#
+# Leafen selbst bringt kein bashio mit, aber der Supervisor setzt
+# SUPERVISOR_TOKEN und SUPERVISOR_API_URL, sobald das Manifest
+# hassio_api: true setzt. Damit kann Leafen (und jeder Agent, den man
+# mit Leafen verbindet) die Supervisor-API erreichen.
+#
+# Die Optionen liest dieses Skript aus /data/options.json statt ueber
+# bashio::config: die fragt den Supervisor ab und beendet den Container,
+# wenn der nicht erreichbar ist (etwa beim lokalen Test ohne Supervisor).
+# bashio bleibt fuer das Logging zustaendig.
+
+OPTIONS_FILE="/data/options.json"
+
+opt() {
+    local key="${1}" default="${2:-}"
+    if [ -f "${OPTIONS_FILE}" ]; then
+        local value
+        value=$(jq -r --arg k "${key}" '.[$k] // empty' "${OPTIONS_FILE}" 2>/dev/null)
+        if [ -n "${value}" ]; then
+            echo "${value}"
+            return 0
+        fi
+    fi
+    echo "${default}"
+}
+
+opt_bool() {
+    local value
+    value=$(opt "${1}" "")
+    if [ -z "${value}" ]; then
+        echo "${2:-false}"
+    else
+        echo "${value}"
+    fi
+}
+
+# Speichergrenze uebernehmen (LEAFEN_MEMORY_LIMIT): Leafen plant seinen
+# Puffer danach (SQLite-Cache und Verbindungen). Ohne Limit nimmt es die
+# Haelfte des RAMs des Hosts — auf einem NAS mit Home Assistant zu viel.
+# Leafen verlangt eine Einheit: "3072" allein lehnt es ab ("must use whole
+# MiB or GiB"), eine Zahl in MB wird also zu "3072m" ergaenzt.
+LEAFEN_MEMORY_LIMIT="$(opt memory_limit 3072m)"
+if ! printf '%s' "${LEAFEN_MEMORY_LIMIT}" | grep -qE '[0-9]+[mMgG]$'; then
+    LEAFEN_MEMORY_LIMIT="${LEAFEN_MEMORY_LIMIT}m"
+fi
+export LEAFEN_MEMORY_LIMIT
+bashio::log.info "LEAFEN_MEMORY_LIMIT=${LEAFEN_MEMORY_LIMIT}"
+
+# Geplante Backups: der Ordner muss existieren, bevor Leafen startet; Leafen
+# legt ihn nicht selbst an. Ohne ihn bleiben die Backups aus.
+#
+# Leafen laeuft als uid 65532 (es uebernimmt die Rechte seines Datenordners
+# selbst) — der Backup-Ordner muss ihm also gehoeren, sonst schlaegt der
+# geplante Backup mit "permission denied" fehl.
+if [ "$(opt_bool enable_backups true)" = "true" ]; then
+    mkdir -p /share/leafen-backups
+    chown -R 65532:65532 /share/leafen-backups
+    export LEAFEN_BACKUP_FOLDER="/share/leafen-backups"
+    export LEAFEN_BACKUP_INTERVAL="$(opt backup_interval daily)"
+    export LEAFEN_BACKUP_KEEP="$(opt backup_keep 7)"
+    bashio::log.info "Geplante Backups nach /share/leafen-backups (${LEAFEN_BACKUP_INTERVAL}, ${LEAFEN_BACKUP_KEEP} Versionen)"
+else
+    export LEAFEN_BACKUP_FOLDER=""
+    bashio::log.info "Geplante Backups abgeschaltet"
+fi
+
+# Der Datenordner: Leafen nimmt /data (der Add-on-Ordner) und legt ihn an.
+mkdir -p /data
+
+bashio::log.info "Starte Leafen auf Port 8090"
+exec /usr/local/bin/leafen serve --http=0.0.0.0:8090 --dir=/data

@@ -1,0 +1,26 @@
+configuration:
+  memory_limit:
+    name: Speichergrenze
+    description: >-
+      Wie viel Speicher Leafen fuer seinen Datenbank-Cache und seine
+      Verbindungen nutzen darf. Leafen plant beide nach diesem Wert. Erhoehe
+      ihn beim Import grosser Arbeitsbereiche, senke ihn auf kleinen Maschinen.
+    default: "3072m"
+  enable_backups:
+    name: Geplante Backups
+    description: >-
+      Jeden Tag ein vollstaendiges Backup nach /share/leafen-backups schreiben
+      und die letzten sieben behalten. Das Archiv enthaelt deinen kompletten
+      Arbeitsbereich; kopiere es auf ein anderes Geraet, wenn die Festplatte
+      ausfallen kann.
+    default: true
+  backup_interval:
+    name: Backup-Abstand
+    description: Wie oft ein Backup geschrieben wird — daily, hourly, weekly oder eine Angabe wie 12h.
+    default: daily
+  backup_keep:
+    name: Aufbewahrte Backups
+    description: Wie viele Backup-Versionen erhalten bleiben (1 bis 365).
+    default: 7
+network:
+  8090/tcp: Leafens Weboberflaeche

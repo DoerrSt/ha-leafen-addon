@@ -1,0 +1,17 @@
+configuration:
+  memory_limit:
+    name: Memory limit
+    description: >-
+      How much memory Leafen may use for its database cache and connection pool,
+      in megabytes. Leafen sizes both from this value. Raise it when you import
+      large workspaces; lower it on small machines.
+    default: "2048"
+  enable_backups:
+    name: Scheduled backups
+    description: >-
+      Write a complete backup to /share/leafen-backups every day and keep the
+      last seven. The archive holds your whole workspace; copy it off the
+      machine yourself if the disk may fail.
+    default: true
+network:
+  8090/tcp: Leafen's web interface
