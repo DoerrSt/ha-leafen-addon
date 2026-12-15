@@ -53,7 +53,9 @@ bashio::log.info "LEAFEN_MEMORY_LIMIT=${LEAFEN_MEMORY_LIMIT}"
 #
 # Leafen laeuft als uid 65532 (es uebernimmt die Rechte seines Datenordners
 # selbst) — der Backup-Ordner muss ihm also gehoeren, sonst schlaegt der
-# geplante Backup mit "permission denied" fehl.
+# geplante Backup mit "permission denied" fehl. /share selbst bleibt root
+# (das ist die geteilte Ablage aller Add-ons); nur der eigene Unterordner
+# wird Leafen uebergeben.
 if [ "$(opt_bool enable_backups true)" = "true" ]; then
     mkdir -p /share/leafen-backups
     chown -R 65532:65532 /share/leafen-backups
@@ -66,8 +68,23 @@ else
     bashio::log.info "Geplante Backups abgeschaltet"
 fi
 
-# Der Datenordner: Leafen nimmt /data (der Add-on-Ordner) und legt ihn an.
-mkdir -p /data
+# Der Datenordner: Leafens Arbeitsordner ist ein Unterordner von /data, NICHT
+# /data selbst.
+#
+# Grund: der Supervisor legt seine Add-on-Optionen in /data/options.json ab
+# (root:root, Modus 600). Liegt Leafens Daten in /data, stolpert Leafen beim
+# Start des geplanten Backups ueber genau diese Datei — der Supervisor hat
+# sie fuer Leafen nicht lesbar angelegt, und Leafen meldet
+# "open /data/options.json: permission denied". Mit dem Unterordner
+# /data/leafen liegen beide Dateien nebeneinander, ohne sich zu stoeren.
+DATA_DIR="/data/leafen"
+mkdir -p "${DATA_DIR}"
+
+# Wichtig: das Arbeitsverzeichnis muss Leafen gehoeren. Leafen oeffnet beim
+# Start "options.json" relativ zum cwd — mit "/" (root, 755) scheitert das
+# mit "permission denied", sobald Leafen als uid 65532 laeuft. Mit dem
+# Datenordner (den Leafen selbst uebernimmt) gelingt es.
+cd "${DATA_DIR}" || bashio::exit.nok "Konnte nicht nach ${DATA_DIR} wechseln"
 
 bashio::log.info "Starte Leafen auf Port 8090"
-exec /usr/local/bin/leafen serve --http=0.0.0.0:8090 --dir=/data
+exec /usr/local/bin/leafen serve --http=0.0.0.0:8090 --dir="${DATA_DIR}"
