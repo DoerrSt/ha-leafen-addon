@@ -14,7 +14,7 @@ home's state.
 repository URL:
 
 ```
-https://github.com/<your-account>/ha-leafen-addon
+https://github.com/DoerrSt/ha-leafen-addon
 ```
 
 The add-on **Leafen** then appears in the store. Install it and start it.

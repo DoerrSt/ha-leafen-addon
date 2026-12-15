@@ -4,5 +4,5 @@ build_from:
 labels:
   org.opencontainers.image.title: "Leafen for Home Assistant"
   org.opencontainers.image.description: "Notion, rebuilt as open source — a workspace for pages, databases, wikis and automations, with Home Assistant access."
-  org.opencontainers.image.source: "https://github.com/StefanDoerr/ha-leafen-addon"
+  org.opencontainers.image.source: "https://github.com/DoerrSt/ha-leafen-addon"
   org.opencontainers.image.licenses: "AGPL-3.0-only"
