@@ -2,14 +2,20 @@ version: "0.9.1"
 slug: leafen
 name: Leafen
 description: Notion, rebuilt as open source — a workspace for pages, databases, wikis and automations, with Home Assistant access.
-url: https://github.com/leafen-org/leafen
+url: https://github.com/DoerrSt/ha-leafen-addon
 arch:
   - aarch64
   - amd64
 startup: application
 boot: auto
+# init: false — das Image bringt s6-overlay mit (ENTRYPOINT /init), der
+# Supervisor soll keinen eigenen Init davor setzen. Sonst laeuft s6 nicht
+# als PID 1 und der Service startet nie.
 init: false
-image: ghcr.io/leafen-org/leafen:{version}
+# KEIN "image:"-Eintrag: der Supervisor baut das Image aus dem Dockerfile
+# (HA-Basis + Leafen-Binary + s6-Service). Mit "image:" wuerde er das fertige
+# Leafen-Image nehmen und unser Dockerfile ignorieren — ohne s6-Service,
+# ohne Optionen und ohne /share fuer die Backups.
 ports:
   8090/tcp: 8090
 ports_description:
@@ -19,11 +25,9 @@ map:
 hassio_api: true
 hassio_role: manager
 homeassistant_api: true
-panel_icon: mdi:file-document-multiple-outline
 apparmor: false
-environment:
-  LEAFEN_SETUP_OPEN_MODE: print
-  LEAFEN_MEMORY_LIMIT: "3072m"
+# Der Supervisor startet Leafen neu, wenn der Health-Endpunkt nicht antwortet.
+watchdog: http://[HOST]:8090/api/leafen/v1/health
 options:
   memory_limit: "3072m"
   enable_backups: true
