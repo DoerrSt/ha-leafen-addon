@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 0.10.0
+
+- Leafen auf 0.10.0 aktualisiert (automatisch erkannt).
+- `LEAFEN_VERSION` in `Dockerfile` und `Dockerfile.aarch64` und die
+  Add-on-Version in `config.yaml` folgen der Release-Version.
+
 ## 0.9.1
 
 - First release of the Leafen add-on.
