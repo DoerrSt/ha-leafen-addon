@@ -1,4 +1,4 @@
-version: "0.10.0"
+version: "0.10.1"
 slug: leafen
 name: Leafen
 description: Notion, rebuilt as open source — a workspace for pages, databases, wikis and automations, with Home Assistant access.
