@@ -1,5 +1,5 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/aarch64-base:3.24
-ARG LEAFEN_VERSION=0.10.1
+ARG LEAFEN_VERSION=0.10.2
 
 FROM ghcr.io/leafen-org/leafen:${LEAFEN_VERSION} AS leafen
 

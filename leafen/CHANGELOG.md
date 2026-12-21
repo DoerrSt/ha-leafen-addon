@@ -2,6 +2,13 @@
 
 
 
+
+## 0.10.2
+
+- Leafen auf 0.10.2 aktualisiert (automatisch erkannt).
+- `LEAFEN_VERSION` in `Dockerfile` und `Dockerfile.aarch64` und die
+  Add-on-Version in `config.yaml` folgen der Release-Version.
+
 ## 0.10.1
 
 - Leafen auf 0.10.1 aktualisiert (automatisch erkannt).
